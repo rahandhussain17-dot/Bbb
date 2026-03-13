@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biochemistry MCQ Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Source+Sans+3:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f3ee;
+    --card: #ffffff;
+    --surface: #f0ebe4;
+    --border: #e0d8ce;
+    --accent: #c0392b;
+    --accent-light: #fff0ee;
+    --correct: #1a7a4a;
+    --correct-bg: #edfdf5;
+    --wrong: #c0392b;
+    --wrong-bg: #fff0ee;
+    --text: #1a1a1a;
+    --muted: #7a6f65;
+    --gold: #b8860b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Source Sans 3', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    background: var(--accent);
+    color: white;
+    padding: 40px 24px 32px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::before {
+    content: '🧪';
+    position: absolute;
+    font-size: 120px;
+    opacity: 0.07;
+    top: -10px; left: -20px;
+  }
+
+  .header::after {
+    content: '⚗️';
+    position: absolute;
+    font-size: 100px;
+    opacity: 0.07;
+    bottom: -20px; right: -10px;
+  }
+
+  .header-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    opacity: 0.75;
+    margin-bottom: 10px;
+  }
+
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .header p {
+    font-size: 14px;
+    opacity: 0.8;
+    font-weight: 300;
+  }
+
+  /* ─── TOPIC SELECTOR ─── */
+  #topic-screen {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px 20px;
+  }
+
+  .topic-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .topic-sub {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+
+  .topic-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+  }
+
+  .topic-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(192,57,43,0.12);
+  }
+
+  .topic-card.selected {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  .topic-emoji { font-size: 22px; margin-bottom: 8px; display: block; }
+  .topic-name { font-weight: 700; font-size: 14px; color: var(--text); }
+  .topic-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .start-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 16px 40px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: 'Source Sans 3', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: block;
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+  }
+
+  .start-btn:hover { background: #a93226; transform: translateY(-1px); }
+  .start-btn:disabled { background: #ccc; cursor: default; transform: none; }
+
+  /* ─── QUIZ SCREEN ─── */
+  #quiz-screen { display: none; max-width: 720px; margin: 0 auto; padding: 32px 20px 60px; }
+
+  /* Score bar */
+  .scorebar {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 20px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  .score-item { display: flex; flex-direction: column; gap: 1px; }
+  .score-val { font-family: 'Playfair Display', serif; font-size: 24px; line-height: 1; }
+  .score-val.g { color: var(--correct); }
+  .score-val.r { color: var(--wrong); }
+  .score-lbl { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  .sep { width: 1px; height: 36px; background: var(--border); }
+
+  .prog-wrap { flex: 1; min-width: 120px; }
+  .prog-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+  .prog-track { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .prog-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.4s ease; }
+
+  .topic-badge {
+    margin-left: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  /* Question card */
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px 28px;
+    margin-bottom: 16px;
+    animation: fadeUp 0.35s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .q-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .q-topic-tag {
+    background: var(--accent-light);
+    color: var(--accent);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .q-text {
+    font-size: 17px;
+    line-height: 1.65;
+    font-weight: 400;
+    color: var(--text);
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+
+  .opt-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    text-align: left;
+    width: 100%;
+    color: var(--text);
+    font-size: 15px;
+    font-family: 'Source Sans 3', sans-serif;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    transform: translateX(4px);
+  }
+
+  .opt-letter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    width: 18px;
+    flex-shrink: 0;
+  }
+
+  .opt-btn.correct { border-color: var(--correct); background: var(--correct-bg); }
+  .opt-btn.correct .opt-letter { color: var(--correct); font-weight: 700; }
+  .opt-btn.wrong { border-color: var(--wrong); background: var(--wrong-bg); }
+  .opt-btn.wrong .opt-letter { color: var(--wrong); font-weight: 700; }
+  .opt-btn:disabled { cursor: default; transform: none; }
+
+  .opt-icon { margin-left: auto; font-size: 15px; opacity: 0; transition: opacity 0.2s; }
+  .opt-btn.correct .opt-icon, .opt-btn.wrong .opt-icon { opacity: 1; }
+
+  /* Feedback */
+  .feedback {
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 14px;
+    display: none;
+    animation: fadeIn 0.25s ease;
+    margin-bottom: 16px;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .feedback.show { display: block; }
+  .feedback.fb-correct { background: var(--correct-bg); border: 1px solid var(--correct); color: var(--correct); }
+  .feedback.fb-wrong { background: var(--wrong-bg); border: 1px solid var(--wrong); color: var(--wrong); }
+  .feedback strong { display: block; font-size: 13px; margin-bottom: 2px; }
+  .feedback span { color: var(--text); font-size: 13px; }
+
+  /* Buttons */
+  .btn-row { display: flex; gap: 12px; justify-content: flex-end; }
+
+  .btn {
+    padding: 13px 26px;
+    border-radius: 9px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    transition: all 0.18s;
+  }
+
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #a93226; transform: translateY(-1px); }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1.5px solid var(--border); }
+  .btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+
+  /* ─── RESULT SCREEN ─── */
+  #result-screen { display: none; max-width: 600px; margin: 0 auto; padding: 40px 20px 60px; text-align: center; }
+
+  .result-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 48px 32px;
+    margin-bottom: 24px;
+  }
+
+  .result-emoji { font-size: 60px; margin-bottom: 16px; }
+  .result-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    margin-bottom: 8px;
+  }
+
+  .result-sub { color: var(--muted); font-size: 15px; margin-bottom: 32px; }
+
+  .result-stats {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+
+  .rs { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+  .rs-val { font-family: 'Playfair Display', serif; font-size: 2.5rem; }
+  .rs-val.g { color: var(--correct); }
+  .rs-val.r { color: var(--wrong); }
+  .rs-val.b { color: var(--accent); }
+  .rs-lbl { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  .result-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-tag">Past Paper Questions</div>
+  <h1>Biochemistry Quiz</h1>
+  <p>Prepared by Abdulsalam Jalal &nbsp;•&nbsp; Block 2</p>
+</div>
+
+<!-- TOPIC SELECT -->
+<div id="topic-screen">
+  <p class="topic-title" style="margin-top:8px">Choose a Topic</p>
+  <p class="topic-sub">Select one or more topics to practice, then press Start</p>
+
+  <div class="topic-grid" id="topicGrid"></div>
+
+  <button class="start-btn" id="startBtn" onclick="startQuiz()" disabled>Select a topic to start</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz-screen">
+  <div class="scorebar">
+    <div class="score-item">
+      <span class="score-val g" id="scoreCorrect">0</span>
+      <span class="score-lbl">Correct</span>
+    </div>
+    <div class="sep"></div>
+    <div class="score-item">
+      <span class="score-val r" id="scoreWrong">0</span>
+      <span class="score-lbl">Wrong</span>
+    </div>
+    <div class="sep"></div>
+    <div class="prog-wrap">
+      <div class="prog-label" id="progLabel">Q 1 of 0</div>
+      <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    </div>
+    <div class="topic-badge" id="topicBadge">—</div>
+  </div>
+
+  <div class="q-card" id="qCard">
+    <div class="q-meta">
+      <span class="q-num" id="qNum">Question 1</span>
+      <span class="q-topic-tag" id="qTopicTag"></span>
+    </div>
+    <div class="q-text" id="qText"></div>
+  </div>
+
+  <div class="options" id="optionsWrap"></div>
+
+  <div class="feedback" id="feedback">
+    <strong id="fbTitle"></strong>
+    <span id="fbText"></span>
+  </div>
+
+  <div class="btn-row" style="margin-top:16px">
+    <button class="btn btn-ghost" onclick="goHome()">⬅ Topics</button>
+    <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" style="display:none">Next →</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="result-screen">
+  <div class="result-card">
+    <div class="result-emoji" id="resultEmoji">🎉</div>
+    <div class="result-title" id="resultTitle">Quiz Complete!</div>
+    <div class="result-sub" id="resultSub">Here's how you did</div>
+    <div class="result-stats">
+      <div class="rs"><span class="rs-val g" id="rCorrect">0</span><span class="rs-lbl">Correct</span></div>
+      <div class="rs"><span class="rs-val r" id="rWrong">0</span><span class="rs-lbl">Wrong</span></div>
+      <div class="rs"><span class="rs-val b" id="rPct">0%</span><span class="rs-lbl">Score</span></div>
+    </div>
+    <div class="result-btns">
+      <button class="btn btn-ghost" onclick="goHome()">⬅ Choose Topic</button>
+      <button class="btn btn-primary" onclick="retryQuiz()">🔄 Retry</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  // ── Water & Minerals ──
+  { topic:"Water & Minerals", q:"Hypokalemia is caused by:", options:["Addison's disease","Cushing's syndrome","Renal failure","Diabetes mellitus"], a:1 },
+  { topic:"Water & Minerals", q:"Hyponatremia is caused by:", options:["Cushing's syndrome","Addison's disease","Renal failure","Diabetes insipidus"], a:1 },
+  { topic:"Water & Minerals", q:"In Cushing syndrome, which mineral decreases?", options:["Ca","Cu","Mg","K","Na"], a:3 },
+  { topic:"Water & Minerals", q:"Hypernatremia is caused by:", options:["Addison's disease","Cushing's syndrome","Renal failure","Diabetes mellitus"], a:1 },
+  { topic:"Water & Minerals", q:"Which of the following is a micromineral?", options:["Calcium","Sodium","Iron","Magnesium"], a:2 },
+  { topic:"Water & Minerals", q:"Which of the following causes hydration?", options:["Cushing's syndrome","Addison's disease","Renal failure","Hypokalemia"], a:2 },
+  { topic:"Water & Minerals", q:"Which symptom is NOT associated with metabolic acidosis?", options:["Kussmaul breathing","Confusion","Hypokalemia","Nausea"], a:2 },
+  { topic:"Water & Minerals", q:"One of the following minerals is not found in milk:", options:["Calcium","Phosphorus","Br (Bromine)","Magnesium"], a:2 },
+  { topic:"Water & Minerals", q:"Anion gap is due to:", options:["Measured anions","Unmeasured anions","Measured cations","Unmeasured cations"], a:1 },
+  { topic:"Water & Minerals", q:"In dehydration, which of the following increases?", options:["Blood volume","Packed cell volume (PCV)","Plasma osmolarity only","Urine output"], a:1 },
+  { topic:"Water & Minerals", q:"Anion gap formula is:", options:["(Na+K)+(Cl+HCO3)","(Na+K)−(Cl+HCO3)","Na−(Cl+HCO3)","(Na+Cl)−(K+HCO3)"], a:1 },
+
+  // ── Nutrition ──
+  { topic:"Nutrition", q:"Which statement about nutrients is correct?", options:["Nutrient is the study of how your body uses food","Malnutrition is having the right proportions of nutrients","Cholesterol is a fatlike substance found in every cell","All of the above"], a:2 },
+  { topic:"Nutrition", q:"Which of the following is correct about nutrients?", options:["Sodium is found mainly inside muscle cells","Magnesium is found mainly inside muscle cells, soft tissues, and bones","Calcium is mainly found in blood","Potassium is mainly found outside cells"], a:1 },
+  { topic:"Nutrition", q:"Deficiency of which nutrient primarily causes Wernicke-Korsakoff syndrome?", options:["Vitamin B12","Vitamin C","Thiamine (B1)","Niacin"], a:2 },
+
+  // ── Carboxylic Acids ──
+  { topic:"Carboxylic Acids", q:"Ethanal is oxidized to:", options:["Methanoic acid","Ethanoic acid","Propanoic acid","Butanoic acid"], a:1 },
+  { topic:"Carboxylic Acids", q:"What is the product of esterification?", options:["Alcohol and water","Ester and CO2","Ester and H2O","Acid and alcohol"], a:2 },
+  { topic:"Carboxylic Acids", q:"Which of the following is an acid found in ant and bee stings?", options:["Acetic acid","Formic acid","Lactic acid","Citric acid"], a:1 },
+  { topic:"Carboxylic Acids", q:"What increases the boiling point in carboxylic acids?", options:["Van der Waals forces","Ionic bonds","Hydrogen bonds","Covalent bonds"], a:2 },
+
+  // ── Amines & Amides ──
+  { topic:"Amines & Amides", q:"Preparation of primary amides by:", options:["Alcohol + ammonia","Carboxylic acid + ammonia","Aldehyde + amine","Ketone + ammonia"], a:1 },
+  { topic:"Amines & Amides", q:"Heterocyclic amines (HCAs) are carcinogens that form when:", options:["Sugars are heated","Amino acids and creatine react at high cooking temperature","Fats are oxidized","Proteins are frozen"], a:1 },
+  { topic:"Amines & Amides", q:"Which one is right about fibers?", options:["Insoluble fiber slows food movement","Soluble fiber tends to slow the movement of food through the system","All fibers are insoluble","Fibers are digested in the stomach"], a:1 },
+
+  // ── Nucleic Acids ──
+  { topic:"Nucleic Acids", q:"Which one of the following is correct about RNA?", options:["DNA and ribosomes form polysomes","mRNA and ribosomes align in an arrangement called polysomes","rRNA carries genetic info","tRNA is the longest RNA"], a:1 },
+  { topic:"Nucleic Acids", q:"cAMP is broken down into AMP by:", options:["Adenylyl cyclase","cGMP phosphodiesterase","cAMP phosphodiesterase","Protein kinase A"], a:2 },
+  { topic:"Nucleic Acids", q:"Which is correct about DNA?", options:["Phosphate joins 3rd carbon to 3rd carbon","Phosphate joins 5th carbon to 5th carbon","Phosphate joins 3rd carbon of one sugar to 5th carbon of the next","Phosphate joins 1st carbon to 5th carbon"], a:2 },
+  { topic:"Nucleic Acids", q:"DNA building block is:", options:["ATP","dATP","rATP","cAMP"], a:1 },
+  { topic:"Nucleic Acids", q:"The mutation causing sickle cell anemia is a single nucleotide substitution from:", options:["A to G","A to T","G to C","T to A"], a:1 },
+  { topic:"Nucleic Acids", q:"A start codon is:", options:["UAA","UAG","AUG","UGA"], a:2 },
+  { topic:"Nucleic Acids", q:"A correct match between a tRNA and an amino acid is done by the enzyme:", options:["RNA polymerase","Ribosome","Aminoacyl-tRNA synthetase","Ligase"], a:2 },
+  { topic:"Nucleic Acids", q:"Spliceosomes consist of:", options:["DNA and proteins","Proteins and small RNAs","Lipids and RNA","Only proteins"], a:1 },
+  { topic:"Nucleic Acids", q:"Which is WRONG regarding DNA nucleotide?", options:["Contains phosphate group","Contains deoxyribose sugar","Contains organic nitrogen base (A/G/U/T)","Contains nitrogenous base"], a:2 },
+  { topic:"Nucleic Acids", q:"Which one is correct about mRNA?", options:["mRNA has a poly-A tail of 5-10 nucleotides","mRNA poly-A tail has 20–250 adenylate residues","mRNA starts with a stop codon","mRNA is found in the nucleus only"], a:1 },
+
+  // ── Free Radicals & Antioxidants ──
+  { topic:"Free Radicals & Antioxidants", q:"Malondialdehyde is:", options:["A free radical","A biomarker for lipid peroxidation","An antioxidant enzyme","A vitamin"], a:1 },
+  { topic:"Free Radicals & Antioxidants", q:"Glutathione reductase (GR) catalyzes:", options:["Reduction of H2O2","Reduction of GSSG to GSH","Oxidation of GSH to GSSG","Formation of superoxide"], a:1 },
+  { topic:"Free Radicals & Antioxidants", q:"Glutathione peroxidase (GPx) function:", options:["Superoxide dismutation","Decomposition of hydrogen peroxide","Lipid synthesis","DNA repair"], a:1 },
+  { topic:"Free Radicals & Antioxidants", q:"Which molecule relaxes smooth muscle, blood vessels and acts as a neurotransmitter?", options:["NO2","NO3","NO","NOS"], a:2 },
+  { topic:"Free Radicals & Antioxidants", q:"What produces nitric oxide?", options:["COX","LOX","NOS","SOD"], a:2 },
+  { topic:"Free Radicals & Antioxidants", q:"The most important antioxidant in extracellular fluids is:", options:["Catalase","Copper","SOD","Vitamin C","Vitamin E"], a:3 },
+  { topic:"Free Radicals & Antioxidants", q:"What is the role of antioxidants in the body?", options:["Promote oxidation","Prevent transfer of electrons from O2 to organic molecules","Generate free radicals","Increase lipid peroxidation"], a:1 },
+  { topic:"Free Radicals & Antioxidants", q:"Which statement about free radicals is FALSE?", options:["They have unpaired electrons","They are highly reactive","Free radicals carry paired electrons in an outer orbital","They can damage DNA"], a:2 },
+  { topic:"Free Radicals & Antioxidants", q:"Preventive antioxidant:", options:["Vitamin C","Vitamin E","Glutathione","SOD"], a:2 },
+  { topic:"Free Radicals & Antioxidants", q:"Which is WRONG regarding antioxidants?", options:["They donate electrons","They neutralize free radicals","Looking for electrons from other sources to stabilize themselves","They protect cells from oxidative damage"], a:2 },
+  { topic:"Free Radicals & Antioxidants", q:"SOD (Superoxide Dismutase) function:", options:["Breaks down H2O2","Scavenges free radicals generated in chain reactions","Synthesizes glutathione","Oxidizes NADH"], a:1 },
+  { topic:"Free Radicals & Antioxidants", q:"Weak antioxidant:", options:["Vitamin C","Vitamin E","Glutathione","Vitamin A"], a:3 },
+
+  // ── Vitamins ──
+  { topic:"Vitamins", q:"Vitamin B1 deficiency causes which disease?", options:["Pellagra","Scurvy","Beriberi","Rickets"], a:2 },
+  { topic:"Vitamins", q:"Which vitamin is essential for synthesis of neurotransmitters like serotonin, dopamine, and adrenaline?", options:["B1","B2","B6","B12"], a:2 },
+  { topic:"Vitamins", q:"Which vitamin is also called the beauty vitamin?", options:["B1","B2","B6","B12"], a:1 },
+  { topic:"Vitamins", q:"Which vitamin performs its function as antioxidant in the GP pathway?", options:["Vitamin A","Vitamin C","Vitamin D","Vitamin E"], a:3 },
+  { topic:"Vitamins", q:"What form of vitamin D is synthesized in the skin upon UV radiation?", options:["Ergocalciferol","Cholecalciferol","Calcidiol","Calcitriol"], a:1 },
+  { topic:"Vitamins", q:"Which vitamin is the anti-aging factor?", options:["Vitamin A","Vitamin C","Vitamin D","Vitamin E"], a:3 },
+  { topic:"Vitamins", q:"Which vitamin is NOT found in milk?", options:["Vitamin A","Vitamin B2","Vitamin C","Vitamin D"], a:2 },
+  { topic:"Vitamins", q:"Which vitamin's toxicity may result in B12 destruction?", options:["Vitamin A","Vitamin B6","Vitamin C","Vitamin E"], a:2 },
+  { topic:"Vitamins", q:"Vitamin K1 (phylloquinone) is present in:", options:["Meat","Fish","Plants","Dairy"], a:2 },
+  { topic:"Vitamins", q:"Which vitamin is a precursor of hormones?", options:["Vitamin A","Vitamin B","Vitamin C","Vitamin D"], a:3 },
+  { topic:"Vitamins", q:"What is false about Vitamin B7 (Biotin)?", options:["It is water soluble","It functions as a coenzyme","Coenzyme for hydroxylase","It is involved in carboxylation reactions"], a:2 },
+
+  // ── Proteins & Amino Acids ──
+  { topic:"Proteins & Amino Acids", q:"A polar, uncharged, essential amino acid containing (-OH) group:", options:["Serine","Threonine","Tyrosine","Cysteine"], a:1 },
+  { topic:"Proteins & Amino Acids", q:"Example of Mg-containing protein:", options:["Hemoglobin","Myoglobin","Phosphatases","Cytochrome"], a:2 },
+  { topic:"Proteins & Amino Acids", q:"Example for a tripeptide:", options:["Alanine","Alatame","Glutathione","Myoglobin"], a:2 },
+  { topic:"Proteins & Amino Acids", q:"Dipeptide example:", options:["Glutathione","Alatame","Insulin","Hemoglobin"], a:1 },
+  { topic:"Proteins & Amino Acids", q:"Protein is denatured by:", options:["Strong acid and base only","Heat only","Organic solvents only","All of them"], a:3 },
+  { topic:"Proteins & Amino Acids", q:"Pick the non-asymmetric amino acid:", options:["Alanine","Valine","Glycine","Leucine"], a:2 },
+  { topic:"Proteins & Amino Acids", q:"A dimeric amino acid:", options:["Cysteine","Cystine","Methionine","Threonine"], a:1 },
+  { topic:"Proteins & Amino Acids", q:"Non-polar aliphatic essential amino acid containing (-S-) group:", options:["Cysteine","Threonine","Methionine","Serine"], a:2 },
+  { topic:"Proteins & Amino Acids", q:"The major protein in milk is:", options:["Albumin","Globulin","Casein","Fibrinogen"], a:2 },
+  { topic:"Proteins & Amino Acids", q:"A useful biomarker of oxidative protein damage:", options:["2-Nitrotyrosine","3-Nitrotyrosine","4-Nitrotyrosine","5-Nitrotyrosine"], a:1 },
+  { topic:"Proteins & Amino Acids", q:"Precursor of adrenaline:", options:["Serotonin","Dopamine","Histamine","GABA"], a:1 },
+  { topic:"Proteins & Amino Acids", q:"An example of non-proteinic amino acid containing benzene ring:", options:["Tyrosine","Phenylalanine","Dopa","Tryptophan"], a:2 },
+  { topic:"Proteins & Amino Acids", q:"Melatonin is a derivative of:", options:["Phenylalanine","Tyrosine","Tryptophan","Histidine"], a:2 },
+  { topic:"Proteins & Amino Acids", q:"Only one amino acid in humans doesn't have L and D forms because its C group is not central:", options:["Alanine","Valine","Glycine","Leucine"], a:2 },
+  { topic:"Proteins & Amino Acids", q:"GABA (gamma amino butyric acid) is a derivative of:", options:["Aspartate","Glutamic acid","Glycine","Alanine"], a:1 },
+  { topic:"Proteins & Amino Acids", q:"Artificial sweetener Aspartame is composed of:", options:["L-glutamyl-L-phenylalanine","L-aspartyl-L-phenylalanine","L-aspartyl-L-tyrosine","L-glutamyl-L-tyrosine"], a:1 },
+
+  // ── Lipids ──
+  { topic:"Lipids", q:"Which compounds are essential fatty acids?", options:["Palmitic and stearic acid","Linoleic and linolenic acid","Oleic and palmitic acid","Arachidonic and myristic acid"], a:1 },
+  { topic:"Lipids", q:"Which eicosanoid is produced by platelets?", options:["Prostacyclin","Leukotrienes","Thromboxanes","Lipoxin"], a:2 },
+  { topic:"Lipids", q:"Eicosanoids NOT inhibited by NSAID (Aspirin):", options:["Prostaglandins","Thromboxanes","Lipoxin and Leukotriene","Prostacyclin"], a:2 },
+  { topic:"Lipids", q:"Squalene is an example of:", options:["Monoterpene","Diterpene","Triterpene","Sesquiterpene"], a:2 },
+  { topic:"Lipids", q:"An example of diterpene:", options:["Squalene","Limonene","Retinol","Cholesterol"], a:2 },
+  { topic:"Lipids", q:"An ether phospholipid present in heart tissue:", options:["Lecithin","Cephalin","Plasmalogens","Sphingomyelin"], a:2 },
+  { topic:"Lipids", q:"Linoleic acid can be represented as:", options:["[18:1Δ9]","[18:2Δ9,12]","[18:3Δ9,12,15]","[20:4Δ5,8,11,14]"], a:1 },
+  { topic:"Lipids", q:"Rancidity caused by oxidation of unsaturated fatty acyl residues produces:", options:["Alcohols","Ketones","Aldehyde","Acids"], a:2 },
+  { topic:"Lipids", q:"An essential fatty acid that contains three double bonds:", options:["Linoleic acid","Linolenic acid (omega 3)","Arachidonic acid","Palmitoleic acid"], a:1 },
+  { topic:"Lipids", q:"Which one is monounsaturated fatty acid?", options:["Stearic acid","Linoleic acid","Palmitoleic acid","Arachidonic acid"], a:2 },
+  { topic:"Lipids", q:"An example of saturated fatty acid:", options:["Oleic acid","Linoleic acid","Stearic acid","Palmitoleic acid"], a:2 },
+  { topic:"Lipids", q:"Lipoprotein that carries triacylglycerol from liver to adipose tissue:", options:["LDL","HDL","VLDL","IDL"], a:2 },
+
+  // ── Body Fluids ──
+  { topic:"Body Fluids", q:"Which of the following is NOT a function of lymph?", options:["Transport of fat-soluble vitamins","Immune defense","Lipid metabolism","Return of protein to blood"], a:2 },
+  { topic:"Body Fluids", q:"What percentage of body weight is intracellular fluid?", options:["20%","30%","40%","60%"], a:2 },
+  { topic:"Body Fluids", q:"What is the main source of energy in seminal fluid?", options:["Glucose","Lactose","Fructose","Galactose"], a:2 },
+  { topic:"Body Fluids", q:"Which is responsible for osmotic pressure?", options:["Globulin","Albumin","Fibrinogen","Transferrin"], a:1 },
+  { topic:"Body Fluids", q:"Almost all fats in the diet are absorbed into:", options:["Portal blood","Hepatic vein","Intestinal lymph","Mesenteric vein"], a:2 },
+  { topic:"Body Fluids", q:"Ethanol diffuses in saliva because of:", options:["High molecular weight","Low molecular weight","Active transport","Protein binding"], a:1 },
+  { topic:"Body Fluids", q:"What percentage of total body fluid is intracellular (ICF)?", options:["33%","50%","66.7%","75%"], a:2 },
+  { topic:"Body Fluids", q:"What is the difference between ECF and ICF?", options:["More K+ in ECF","More Na+ in ECF than ICF","More protein in ECF","More Cl- in ICF"], a:1 },
+  { topic:"Body Fluids", q:"Water in the human body is distributed between ICF and ECF as:", options:["1/2 ICF and 1/2 ECF","1/3 ICF and 2/3 ECF","2/3 ICF and 1/3 ECF","3/4 ICF and 1/4 ECF"], a:2 },
+
+  // ── Carbohydrates ──
+  { topic:"Carbohydrates", q:"Most important carbohydrate found in milk:", options:["Sucrose","Glucose","Lactose","Maltose"], a:2 },
+  { topic:"Carbohydrates", q:"Carbohydrates with a low GI value (55 or less) are:", options:["Rapidly digested and absorbed","More slowly digested, absorbed and metabolised","Never absorbed","Only found in fruits"], a:1 },
+  { topic:"Carbohydrates", q:"Last phase of digestion of carbohydrates involves:", options:["Salivary amylase","Pancreatic amylase","Disaccharidase","Isomaltase only"], a:2 },
+  { topic:"Carbohydrates", q:"Sucrose is made of:", options:["Glucose + galactose","Glucose + fructose","Fructose + galactose","Two glucose units"], a:1 },
+  { topic:"Carbohydrates", q:"A monosaccharide absorbed by facilitated diffusion:", options:["Glucose","Galactose","Fructose","Mannose"], a:2 },
+  { topic:"Carbohydrates", q:"In Type II Diabetes the patient is typically:", options:["Underweight","Thin","Overweight or obese","Normal weight always"], a:2 },
+  { topic:"Carbohydrates", q:"Salivary alpha-amylase hydrolyzes:", options:["Beta 1-4 bonds","Alpha 1-6 bonds","Alpha 1-4 bonds","Beta 1-6 bonds"], a:2 },
+  { topic:"Carbohydrates", q:"Sucrose is hydrolyzed by:", options:["Maltase","Lactase","Sucrase","Isomaltase"], a:2 },
+  { topic:"Carbohydrates", q:"Glucose is derived primarily from dietary carbohydrates by:", options:["Gluconeogenesis","Glycolysis","Glycogenolysis","Glycogenesis"], a:2 },
+  { topic:"Carbohydrates", q:"Starch and glycogen differ in:", options:["Their chemical formula","Their source","Both being animal-derived","Both being plant-derived"], a:1 },
+  { topic:"Carbohydrates", q:"Glucose is transported into mucosal cells by:", options:["GLUT-2","GLUT-4","SGLT-1","SGLT-2"], a:2 },
+  { topic:"Carbohydrates", q:"In Type I Diabetes:", options:["Insulin resistance is the main problem","Insulin is low or absent","Obesity is always present","Glucagon is absent"], a:1 },
+  { topic:"Carbohydrates", q:"Milk intolerance is due to:", options:["Sucrase deficiency","Maltase deficiency","Lactase deficiency","Amylase deficiency"], a:2 },
+  { topic:"Carbohydrates", q:"Which one is true about disaccharide?", options:["It yields 3 monosaccharides upon hydrolysis","It yields 2 monosaccharides upon hydrolysis","It cannot be hydrolyzed","It is a polysaccharide"], a:1 },
+
+  // ── Detoxification ──
+  { topic:"Detoxification", q:"Which compound is detoxified through sulfation?", options:["Benzoate","Phenol","Glucuronic acid","Hippuric acid"], a:1 },
+  { topic:"Detoxification", q:"Which compound is detoxified by glycation (glycine conjugation)?", options:["Phenol","Sulfate","Benzoate","Methanol"], a:2 },
+  { topic:"Detoxification", q:"Which one of the following isn't involved in detoxification?", options:["Glycine","Glucuronic acid","Citrulline","Sulfate"], a:2 },
+  { topic:"Detoxification", q:"Which is a supplementary detoxification pathway?", options:["Sulfation","Acetylation","Glucuronidation","Methylation"], a:2 },
+  { topic:"Detoxification", q:"Which one is NOT a phase 1 detoxification reaction?", options:["Hydroxylation","Oxidation","Reduction","Amination"], a:3 },
+  { topic:"Detoxification", q:"Which one is NOT a liver function?", options:["Protein synthesis","Bile production","Heat production","Detoxification"], a:2 },
+  { topic:"Detoxification", q:"Benzoic acid is detoxified by conjugation with:", options:["Taurine","Glutathione","Glycine","Cysteine"], a:2 },
+  { topic:"Detoxification", q:"Biotransformation reactions during detoxification are catalyzed by all EXCEPT:", options:["Monooxygenase","Deaminases","Esterases","Terminase"], a:3 },
+  { topic:"Detoxification", q:"Monooxygenases are enzymes that:", options:["Incorporate two OH groups into substrates","Incorporate one OH group into substrates in many metabolic pathways","Remove OH groups from substrates","Add two oxygen atoms to substrates"], a:1 },
+
+  // ── Acid & Base ──
+  { topic:"Acid & Base", q:"Respiratory acidosis is caused by:", options:["Fever","Vomiting","Emphysema","Hypokalemia"], a:2 },
+  { topic:"Acid & Base", q:"Respiratory alkalosis is caused by:", options:["Emphysema","Fever","Diabetes","Vomiting"], a:1 },
+  { topic:"Acid & Base", q:"Metabolic acidosis is caused by:", options:["Vomiting","Fever","Diabetes","Emphysema"], a:2 },
+  { topic:"Acid & Base", q:"Metabolic alkalosis is associated with:", options:["Diabetes","Emphysema","Hypokalemia","Fever"], a:2 },
+  { topic:"Acid & Base", q:"The normal range of blood pH is:", options:["7.25–7.35","7.35–7.45","7.45–7.55","7.20–7.40"], a:1 },
+  { topic:"Acid & Base", q:"Acid buffers are solutions of:", options:["Strong acid and its salt","Weak base and its salt","Weak acid and its salt","Strong base and its salt"], a:2 },
+  { topic:"Acid & Base", q:"Which disease is commonly associated with metabolic acidosis?", options:["Fever","Emphysema","Diabetes Mellitus","Vomiting"], a:2 },
+  { topic:"Acid & Base", q:"Which condition is associated with metabolic alkalosis?", options:["Diabetes","Emphysema","Renal failure","Hypokalemia"], a:3 },
+
+  // ── Osmolarity ──
+  { topic:"Osmolarity", q:"For blood glucose 5 mmol/L (Molecular weight 180 g/mol), it equals:", options:["45 mg/dL","180 mg/dL","90 mg/dL","360 mg/dL"], a:2 },
+  { topic:"Osmolarity", q:"If the solution around the cell is hypotonic, the cell will:", options:["Shrink","Lyse / Swell","Stay the same","Undergo plasmolysis"], a:1 },
+  { topic:"Osmolarity", q:"In hypotonic solution:", options:["Water leaves the cell","Water goes into the cell","No water movement","Solutes enter the cell"], a:1 },
+  { topic:"Osmolarity", q:"Plasmolysis is:", options:["Swelling of protoplasm","Shrinking of protoplasm","Cell division","Cell lysis"], a:1 },
+  { topic:"Osmolarity", q:"0.1 mole of magnesium chloride is equal to:", options:["0.1 osmolar","0.2 osmolar","0.3 osmolar","0.4 osmolar"], a:2 },
+  { topic:"Osmolarity", q:"Endocytosis is:", options:["Passive transport","Facilitated diffusion","Active transport","Simple diffusion"], a:2 },
+  { topic:"Osmolarity", q:"Hypertonic solution means:", options:["Solute lower than inside cell","Solute higher than solute inside the cell","Equal solute concentration","No solutes present"], a:1 },
+
+  // ── Aldehydes & Ketones ──
+  { topic:"Aldehydes & Ketones", q:"Which is an example of aliphatic aldehyde?", options:["Benzaldehyde","Acetaldehyde","Benzophenone","Acetone"], a:1 },
+  { topic:"Aldehydes & Ketones", q:"Aldehydes react with alcohols to form:", options:["Ketone","Ester","Hemiacetal","Acetal only"], a:2 },
+  { topic:"Aldehydes & Ketones", q:"Benzophenone is:", options:["Aliphatic aldehyde","Aliphatic ketone","Aromatic ketone","Aromatic aldehyde"], a:2 },
+  { topic:"Aldehydes & Ketones", q:"Which one is FALSE about aldol condensation?", options:["Bases are used as a catalyst","The carbon chain is increased","The product has an aldehyde and alcohol group","Acid is used as a catalyst"], a:3 },
+  { topic:"Aldehydes & Ketones", q:"Hemiketal is produced by:", options:["Reaction of alcohol and aldehyde","Reaction of alcohol and ketones","Reaction of two alcohols","Reaction of aldehyde and ketone"], a:1 },
+
+  // ── Phenol, Thiol & Ether ──
+  { topic:"Phenol, Thiol & Ether", q:"Tetrahydrofuran is:", options:["Normal ether","Aromatic ether","Cyclic ether","Heterocyclic compound"], a:2 },
+  { topic:"Phenol, Thiol & Ether", q:"Preparation of methane thiol requires:", options:["Methanol + H2O","Methanol + H2S","Ethanol + H2S","Methanol + HCl"], a:1 },
+  { topic:"Phenol, Thiol & Ether", q:"Resorcinol is:", options:["Ortho (1,2) hydroxy phenol","Para (1,4) hydroxy phenol","Meta (1,3) hydroxy phenol","Cyclic phenol"], a:2 },
+  { topic:"Phenol, Thiol & Ether", q:"Dettol is:", options:["Ortho-chloro-meta-xylenol","Para-chloro-meta-xylenol","Meta-chloro-para-xylenol","Para-bromo-meta-xylenol"], a:1 },
+  { topic:"Phenol, Thiol & Ether", q:"Ethylene oxide is:", options:["Cyclic alkane","Cyclic alkene","Cyclic ether","Normal ether"], a:2 },
+
+  // ── Alcohol ──
+  { topic:"Alcohol", q:"Fomepizole is:", options:["An analgesic","A substance that detoxifies methanol","An antifungal","An antibiotic"], a:1 },
+  { topic:"Alcohol", q:"Which is used as an astringent antiseptic?", options:["Ethanol","Methanol","2-propanol (isopropanol)","Butanol"], a:2 },
+  { topic:"Alcohol", q:"Which is a poisonous liquid?", options:["Ethanol","Isopropanol","Methanol","Butanol"], a:2 },
+  { topic:"Alcohol", q:"Malate dehydrogenase converts malate to:", options:["Pyruvate","Citrate","Oxaloacetate","Fumarate"], a:2 },
+  { topic:"Alcohol", q:"Isopropanol is:", options:["Primary alcohol","Secondary alcohol","Tertiary alcohol","Diol"], a:1 },
+  { topic:"Alcohol", q:"Dehydration of alcohols produces:", options:["Aldehydes","Ketones","Alkenes","Alkanes"], a:2 },
+  { topic:"Alcohol", q:"Methanol poisoning is treated by:", options:["Ethanol only","Activated charcoal","Fomepizole","Dialysis only"], a:2 },
+  { topic:"Alcohol", q:"Which of the following is a plant growth hormone?", options:["Ethane","Ethene","Ethanol","Ethyne"], a:1 },
+
+  // ── Organic Chemistry ──
+  { topic:"Organic Chemistry", q:"Which is used to preserve urine samples?", options:["Benzene","Toluene","Xylene","Phenol"], a:1 },
+  { topic:"Organic Chemistry", q:"Scientific name of Aspirin:", options:["Salicylic acid","Acetyl salicylic acid","Acetaminophen","Ibuprofen"], a:1 },
+  { topic:"Organic Chemistry", q:"What is the first organic compound prepared in a laboratory?", options:["Methane","Glucose","Urea","Acetic acid"], a:2 },
+  { topic:"Organic Chemistry", q:"Benzapyrene is:", options:["An anti-inflammatory agent","An analgesic","A carcinogenic agent","An antioxidant"], a:2 },
+  { topic:"Organic Chemistry", q:"O-Xylene is:", options:["1,3-dimethyl benzene","1,4-dimethyl benzene","1,2-dimethyl benzene","1,2,3-trimethyl benzene"], a:2 },
+  { topic:"Organic Chemistry", q:"Complete combustion of alkanes produces:", options:["CO only","H2O only","CO2 and H2O","CO2 only"], a:2 },
+  { topic:"Organic Chemistry", q:"Which is a well-known example of a reversible NSAID?", options:["Aspirin","Indomethacin","Ibuprofen","Celecoxib"], a:2 },
+  { topic:"Organic Chemistry", q:"Hydrocarbon is composed of:", options:["Hydrogen and oxygen","Hydrogen and carbon","Carbon and nitrogen","Oxygen and carbon"], a:1 },
+  { topic:"Organic Chemistry", q:"How many nitrogen atoms are found in an imidazole ring?", options:["1","3","4","2"], a:3 },
+];
+
+// ─── Build topic list ───
+const topics = [...new Set(ALL_QUESTIONS.map(q => q.topic))];
+
+let selectedTopics = new Set();
+let quizQuestions = [];
+let currentIndex = 0;
+let correct = 0;
+let wrong = 0;
+let answered = false;
+let lastSelectedTopics = [];
+
+function buildTopicGrid() {
+  const grid = document.getElementById('topicGrid');
+  topics.forEach(t => {
+    const count = ALL_QUESTIONS.filter(q => q.topic === t).length;
+    const card = document.createElement('div');
+    card.className = 'topic-card';
+    card.dataset.topic = t;
+    card.innerHTML = `<span class="topic-emoji">${topicEmoji(t)}</span>
+      <div class="topic-name">${t}</div>
+      <div class="topic-count">${count} questions</div>`;
+    card.onclick = () => toggleTopic(t, card);
+    grid.appendChild(card);
+  });
+
+  // "All topics" card
+  const allCard = document.createElement('div');
+  allCard.className = 'topic-card';
+  allCard.id = 'allCard';
+  allCard.innerHTML = `<span class="topic-emoji">📚</span>
+    <div class="topic-name">All Topics</div>
+    <div class="topic-count">${ALL_QUESTIONS.length} questions</div>`;
+  allCard.onclick = () => selectAll(allCard);
+  grid.insertBefore(allCard, grid.firstChild);
+}
+
+function topicEmoji(t) {
+  const map = {
+    "Water & Minerals":"💧","Nutrition":"🥗","Carboxylic Acids":"🧪",
+    "Amines & Amides":"⚗️","Nucleic Acids":"🧬","Free Radicals & Antioxidants":"🔬",
+    "Vitamins":"💊","Proteins & Amino Acids":"🔗","Lipids":"🫀",
+    "Body Fluids":"🩸","Carbohydrates":"🍬","Detoxification":"🧹",
+    "Acid & Base":"⚖️","Osmolarity":"💦","Aldehydes & Ketones":"🔥",
+    "Phenol, Thiol & Ether":"🌿","Alcohol":"🧴","Organic Chemistry":"📐"
+  };
+  return map[t] || "📖";
+}
+
+function toggleTopic(t, card) {
+  document.getElementById('allCard').classList.remove('selected');
+  if (selectedTopics.has(t)) {
+    selectedTopics.delete(t);
+    card.classList.remove('selected');
+  } else {
+    selectedTopics.add(t);
+    card.classList.add('selected');
+  }
+  updateStartBtn();
+}
+
+function selectAll(card) {
+  const wasSelected = card.classList.contains('selected');
+  selectedTopics.clear();
+  document.querySelectorAll('.topic-card').forEach(c => c.classList.remove('selected'));
+  if (!wasSelected) {
+    card.classList.add('selected');
+    topics.forEach(t => selectedTopics.add(t));
+  }
+  updateStartBtn();
+}
+
+function updateStartBtn() {
+  const btn = document.getElementById('startBtn');
+  if (selectedTopics.size > 0) {
+    btn.disabled = false;
+    btn.textContent = `Start Quiz (${[...selectedTopics].reduce((s,t)=>s+ALL_QUESTIONS.filter(q=>q.topic===t).length,0)} Qs)`;
+  } else {
+    btn.disabled = true;
+    btn.textContent = 'Select a topic to start';
+  }
+}
+
+function startQuiz() {
+  lastSelectedTopics = [...selectedTopics];
+  quizQuestions = ALL_QUESTIONS.filter(q => selectedTopics.has(q.topic));
+  quizQuestions = shuffle(quizQuestions);
+  currentIndex = 0; correct = 0; wrong = 0;
+  document.getElementById('topic-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  document.getElementById('result-screen').style.display = 'none';
+  const label = selectedTopics.size === topics.length ? 'All Topics' : [...selectedTopics].join(', ');
+  document.getElementById('topicBadge').textContent = label.length > 30 ? label.slice(0,28)+'…' : label;
+  renderQuestion();
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = quizQuestions[currentIndex];
+  document.getElementById('qNum').textContent = `Question ${currentIndex+1}`;
+  document.getElementById('qTopicTag').textContent = q.topic;
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('nextBtn').style.display = 'none';
+  document.getElementById('scoreCorrect').textContent = correct;
+  document.getElementById('scoreWrong').textContent = wrong;
+  const pct = ((currentIndex) / quizQuestions.length * 100).toFixed(0);
+  document.getElementById('progFill').style.width = pct + '%';
+  document.getElementById('progLabel').textContent = `Q ${currentIndex+1} of ${quizQuestions.length}`;
+
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+  const letters = ['A','B','C','D','E'];
+  // Shuffle options while keeping track of correct
+  const opts = q.options.map((o,i) => ({text:o, orig:i}));
+  const shuffled = shuffle(opts);
+  const newCorrectIdx = shuffled.findIndex(o => o.orig === q.a);
+
+  shuffled.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt.text}</span><span class="opt-icon"></span>`;
+    btn.onclick = () => selectAnswer(i, newCorrectIdx, btn, wrap);
+    wrap.appendChild(btn);
+  });
+}
+
+function selectAnswer(chosen, correctIdx, btn, wrap) {
+  if (answered) return;
+  answered = true;
+  const btns = wrap.querySelectorAll('.opt-btn');
+
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === correctIdx) {
+      b.classList.add('correct');
+      b.querySelector('.opt-icon').textContent = '✓';
+    }
+  });
+
+  const fb = document.getElementById('feedback');
+  if (chosen === correctIdx) {
+    correct++;
+    btn.classList.add('correct');
+    btn.querySelector('.opt-icon').textContent = '✓';
+    fb.className = 'feedback fb-correct show';
+    document.getElementById('fbTitle').textContent = '✓ Correct!';
+    document.getElementById('fbText').textContent = 'Well done! Keep it up.';
+  } else {
+    wrong++;
+    btn.classList.add('wrong');
+    btn.querySelector('.opt-icon').textContent = '✗';
+    fb.className = 'feedback fb-wrong show';
+    const correctText = quizQuestions[currentIndex].options[quizQuestions[currentIndex].a];
+    document.getElementById('fbTitle').textContent = '✗ Incorrect';
+    document.getElementById('fbText').textContent = `Correct answer: ${correctText}`;
+  }
+
+  document.getElementById('scoreCorrect').textContent = correct;
+  document.getElementById('scoreWrong').textContent = wrong;
+
+  if (currentIndex + 1 < quizQuestions.length) {
+    document.getElementById('nextBtn').style.display = 'inline-flex';
+  } else {
+    setTimeout(showResult, 900);
+  }
+}
+
+function nextQuestion() {
+  currentIndex++;
+  document.getElementById('qCard').style.animation = 'none';
+  setTimeout(() => {
+    document.getElementById('qCard').style.animation = '';
+    renderQuestion();
+  }, 10);
+}
+
+function showResult() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  const total = quizQuestions.length;
+  const pct = Math.round((correct / total) * 100);
+  document.getElementById('rCorrect').textContent = correct;
+  document.getElementById('rWrong').textContent = wrong;
+  document.getElementById('rPct').textContent = pct + '%';
+  let emoji = '😔', title = 'Keep Studying!';
+  if (pct >= 90) { emoji = '🏆'; title = 'Excellent!'; }
+  else if (pct >= 75) { emoji = '🎉'; title = 'Great Job!'; }
+  else if (pct >= 60) { emoji = '👍'; title = 'Good Effort!'; }
+  else if (pct >= 50) { emoji = '📖'; title = 'Almost There!'; }
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultSub').textContent = `You answered ${correct} out of ${total} questions correctly`;
+}
+
+function retryQuiz() {
+  selectedTopics = new Set(lastSelectedTopics);
+  startQuiz();
+}
+
+function goHome() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('topic-screen').style.display = 'block';
+}
+
+// Init
+buildTopicGrid();
+</script>
+</body>
+</html>
